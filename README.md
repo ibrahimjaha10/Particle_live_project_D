@@ -1,5 +1,7 @@
 # Particle Life
 
+[![CI](https://github.com/ibrahimjaha10/Particle_live_project_D/actions/workflows/ci.yml/badge.svg)](https://github.com/ibrahimjaha10/Particle_live_project_D/actions/workflows/ci.yml)
+
 Semesterprojekt im Modul *Data Science und KI Infrastrukturen*
 
 ## Ziel
