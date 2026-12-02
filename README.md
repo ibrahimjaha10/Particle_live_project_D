@@ -7,6 +7,25 @@ Semesterprojekt im Modul *Data Science und KI Infrastrukturen*
 Wir simulieren viele Partikel in einer 2D-Welt. Jedes Partikel hat einen Typ, und eine
 Interaktionsmatrix legt fest, wie stark sich zwei Typen anziehen oder abstoßen. Aus diesen Regeln entstehen von selbst Muster wie Cluster oder Ketten (emergentes Verhalten).
 
+So soll der Start später aussehen:
+
+```bash
+uv run particle-life --particles 1000 --seed 1 --gui
+uv run particle-life --particles 1000 --steps 100 --seed 1
+```
+
+Ohne Fenster aus Python heraus:
+
+```python
+from particle_life.config import SimulationConfig
+from particle_life.simulation import Simulation
+
+simulation = Simulation(SimulationConfig(n_particles=500, seed=1))
+for _ in range(100):
+    simulation.step()
+```
+
+
 ## Geplante Nutzung
 
 Man startet die Simulation mit festen Parametern (z. B. Anzahl Partikel, Anzahl Typen, Seed)
