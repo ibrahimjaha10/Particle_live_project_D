@@ -37,6 +37,10 @@ classDiagram
         draw()
     }
 
+    class VisPy {
+        <<Bibliothek>>
+    }
+
     class cli {
         <<Modul>>
         main()
@@ -48,12 +52,19 @@ classDiagram
     }
 
     Simulation --> SimulationConfig
-    Simulation ..> forces : Kräfte
-    Simulation ..> world : Rand
-    Viewer --> Simulation : step(), liest positions und types
-    cli ..> Simulation : step() ohne Fenster
-    cli ..> Viewer : startet das Fenster
-    benchmark_simulation ..> Simulation : step() ohne Fenster
+    Simulation ..> forces : step() ruft force()
+    Simulation ..> world : step() ruft wrap()
+    Viewer --> Simulation : ruft step(), liest positions und types
+    Viewer ..> VisPy : draw() zeichnet die Punkte
+    cli ..> Simulation : main() ruft step() ohne Fenster
+    cli ..> Viewer : main() startet das Fenster
+    benchmark_simulation ..> Simulation : main() ruft step() ohne Fenster
+
+    note for SimulationConfig "alle Parameter an einer Stelle"
+    note for Simulation "hält den Zustand und rechnet einen Schritt"
+    note for Viewer "zeigt den Zustand, rechnet keine Physik"
+    note for cli "Kommandozeile, Start mit oder ohne Fenster"
+    note for benchmark_simulation "misst die Laufzeit ohne Fenster"
 ```
 
 ## Designentscheidungen
