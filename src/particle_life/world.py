@@ -1,3 +1,5 @@
+"""Randbehandlung für die Torus-Welt."""
+
 import numpy as np
 
 
