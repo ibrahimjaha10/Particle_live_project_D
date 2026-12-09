@@ -7,10 +7,14 @@ classDiagram
         int n_types
         float world_size
         float interaction_range
+        float repulsion_range
+        float repulsion_strength
         float friction
         float dt
         float noise
         int seed
+        list matrix
+        check()
     }
 
     class Simulation {
