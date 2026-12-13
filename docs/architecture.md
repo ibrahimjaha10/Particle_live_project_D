@@ -28,7 +28,7 @@ classDiagram
 
     class forces {
         <<Modul>>
-        force(distance, attraction)
+        force(distance, attraction, config)
     }
 
     class world {
