@@ -23,6 +23,9 @@ classDiagram
         ndarray velocities
         ndarray types
         ndarray matrix
+        Generator rng
+        new_matrix()
+        reset()
         step()
     }
 
@@ -34,6 +37,7 @@ classDiagram
     class world {
         <<Modul>>
         wrap(positions, world_size)
+        shortest_difference(difference, world_size)
     }
 
     class Viewer {
