@@ -52,7 +52,7 @@ classDiagram
 
     class cli {
         <<Modul>>
-        main()
+        main(arguments)
     }
 
     class benchmark_simulation {
@@ -65,6 +65,7 @@ classDiagram
     Simulation ..> world : step() ruft wrap(), compute_accelerations() ruft shortest_difference()
     Viewer --> Simulation : ruft step(), liest positions und types
     Viewer ..> VisPy : draw() zeichnet die Punkte
+    cli ..> SimulationConfig : main() erzeugt aus den Argumenten
     cli ..> Simulation : main() ruft step() ohne Fenster
     cli ..> Viewer : main() startet das Fenster
     benchmark_simulation ..> Simulation : main() ruft step() ohne Fenster
