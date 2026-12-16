@@ -1,6 +1,11 @@
 """Die Klasse Simulation hält alle Partikel und bewegt sie."""
 
+import math
+
 import numpy as np
+
+from particle_life.forces import force
+from particle_life.world import shortest_difference
 
 
 class Simulation:
@@ -34,3 +39,27 @@ class Simulation:
         self.positions = self.rng.uniform(0.0, self.config.world_size, size=(n, 2))
         self.velocities = np.zeros((n, 2))
         self.types = self.rng.integers(0, self.config.n_types, size=n)
+
+    def compute_accelerations(self):
+        """Summiert für jedes Partikel die Kräfte aller anderen Partikel.
+
+        Einfache Version mit zwei Schleifen.
+        """
+        n = self.config.n_particles
+        size = self.config.world_size
+        accelerations = np.zeros((n, 2))
+        for i in range(n):
+            for j in range(n):
+                if i == j:
+                    continue
+                dx = shortest_difference(self.positions[j, 0] - self.positions[i, 0], size)
+                dy = shortest_difference(self.positions[j, 1] - self.positions[i, 1], size)
+                distance = math.sqrt(dx * dx + dy * dy)
+                if distance == 0:
+                    # gleicher Ort, also keine Richtung
+                    continue
+                attraction = self.matrix[self.types[i], self.types[j]]
+                strength = force(distance, attraction, self.config)
+                accelerations[i, 0] += strength * dx / distance
+                accelerations[i, 1] += strength * dy / distance
+        return accelerations
