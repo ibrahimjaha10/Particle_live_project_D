@@ -36,3 +36,31 @@ def test_matrix_from_config_is_used():
     matrix = [[1.0, -0.5], [0.2, 0.0]]
     simulation = Simulation(SimulationConfig(n_types=2, matrix=matrix, seed=1))
     assert simulation.matrix.tolist() == matrix
+
+
+def test_one_step_moves_a_particle_correctly():
+    # ohne Nachbarn wirkt nur die Reibung: v = 1 * (1 - 10 * 0.01) = 0.9
+    simulation = Simulation(SimulationConfig(n_particles=1, friction=10.0, dt=0.01, seed=1))
+    simulation.positions[0] = [0.5, 0.5]
+    simulation.velocities[0] = [1.0, 0.0]
+    simulation.step()
+    assert np.allclose(simulation.velocities[0], [0.9, 0.0])
+    assert np.allclose(simulation.positions[0], [0.509, 0.5])
+
+
+def test_same_seed_gives_same_run():
+    first = Simulation(SimulationConfig(n_particles=40, noise=0.1, seed=7))
+    second = Simulation(SimulationConfig(n_particles=40, noise=0.1, seed=7))
+    for _ in range(5):
+        first.step()
+        second.step()
+    assert np.array_equal(first.positions, second.positions)
+
+
+def test_noise_changes_the_run():
+    quiet = Simulation(SimulationConfig(n_particles=20, seed=3))
+    noisy = Simulation(SimulationConfig(n_particles=20, noise=0.5, seed=3))
+    for _ in range(3):
+        quiet.step()
+        noisy.step()
+    assert not np.array_equal(quiet.positions, noisy.positions)
