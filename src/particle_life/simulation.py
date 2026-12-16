@@ -5,7 +5,7 @@ import math
 import numpy as np
 
 from particle_life.forces import force
-from particle_life.world import shortest_difference
+from particle_life.world import shortest_difference, wrap
 
 
 class Simulation:
@@ -39,6 +39,21 @@ class Simulation:
         self.positions = self.rng.uniform(0.0, self.config.world_size, size=(n, 2))
         self.velocities = np.zeros((n, 2))
         self.types = self.rng.integers(0, self.config.n_types, size=n)
+
+    def step(self):
+        """Bewegt alle Partikel um einen Zeitschritt dt weiter."""
+        config = self.config
+        accelerations = self.compute_accelerations()
+
+        # Reibung bremst jedes Partikel etwas ab
+        self.velocities = self.velocities * (1 - config.friction * config.dt)
+        self.velocities = self.velocities + accelerations * config.dt
+        if config.noise > 0:
+            random_push = self.rng.normal(0.0, config.noise, size=self.velocities.shape)
+            self.velocities = self.velocities + random_push
+
+        self.positions = self.positions + self.velocities * config.dt
+        self.positions = wrap(self.positions, config.world_size)
 
     def compute_accelerations(self):
         """Summiert für jedes Partikel die Kräfte aller anderen Partikel.
