@@ -33,6 +33,8 @@ class SimulationConfig:
             raise ValueError("interaction_range darf höchstens die halbe Welt sein")
         if self.repulsion_range <= 0 or self.repulsion_range >= self.interaction_range:
             raise ValueError("repulsion_range muss zwischen 0 und interaction_range liegen")
+        if self.friction < 0 or self.friction * self.dt >= 1:
+            raise ValueError("friction muss zwischen 0 und 1 / dt liegen")
         if self.noise < 0:
             raise ValueError("noise darf nicht negativ sein")
         if self.matrix is not None:
