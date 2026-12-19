@@ -26,3 +26,14 @@ def test_repulsion_range_must_be_smaller_than_interaction_range():
 def test_matrix_with_wrong_size_is_rejected():
     with pytest.raises(ValueError):
         SimulationConfig(n_types=2, matrix=[[1.0, 0.5]]).check()
+
+
+def test_negative_friction_is_rejected():
+    with pytest.raises(ValueError):
+        SimulationConfig(friction=-1.0).check()
+
+
+def test_too_much_friction_is_rejected():
+    # friction * dt = 1 würde jedes Partikel in einem Schritt ganz anhalten
+    with pytest.raises(ValueError):
+        SimulationConfig(friction=100.0, dt=0.01).check()
