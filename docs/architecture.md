@@ -23,7 +23,11 @@ classDiagram
         ndarray velocities
         ndarray types
         ndarray matrix
+        Generator rng
+        new_matrix()
+        reset()
         step()
+        compute_accelerations()
     }
 
     class forces {
@@ -34,6 +38,7 @@ classDiagram
     class world {
         <<Modul>>
         wrap(positions, world_size)
+        shortest_difference(difference, world_size)
     }
 
     class Viewer {
@@ -47,7 +52,7 @@ classDiagram
 
     class cli {
         <<Modul>>
-        main()
+        main(arguments)
     }
 
     class benchmark_simulation {
@@ -56,10 +61,11 @@ classDiagram
     }
 
     Simulation --> SimulationConfig
-    Simulation ..> forces : step() ruft force()
-    Simulation ..> world : step() ruft wrap()
+    Simulation ..> forces : compute_accelerations() ruft force()
+    Simulation ..> world : step() ruft wrap(), compute_accelerations() ruft shortest_difference()
     Viewer --> Simulation : ruft step(), liest positions und types
     Viewer ..> VisPy : draw() zeichnet die Punkte
+    cli ..> SimulationConfig : main() erzeugt aus den Argumenten
     cli ..> Simulation : main() ruft step() ohne Fenster
     cli ..> Viewer : main() startet das Fenster
     benchmark_simulation ..> Simulation : main() ruft step() ohne Fenster
