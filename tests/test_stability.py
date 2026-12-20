@@ -5,7 +5,7 @@ from particle_life.simulation import Simulation
 
 
 def test_200_steps_with_noise():
-    config = SimulationConfig(n_particles=10, seed=42, noise=0.01)
+    config = SimulationConfig(n_particles=30, seed=18, noise=0.5)
     sim = Simulation(config)
     start_types = sim.types.copy()
 
@@ -20,7 +20,7 @@ def test_200_steps_with_noise():
 
 
 def test_velocity_stays_bounded():
-    config = SimulationConfig(n_particles=10, seed=42)
+    config = SimulationConfig(n_particles=30, world_size=0.3, seed=18)
     sim = Simulation(config)
 
     for _ in range(200):
@@ -30,7 +30,7 @@ def test_velocity_stays_bounded():
 
 
 def test_friction_stops_single_particle():
-    config = SimulationConfig(n_particles=1, seed=42, noise=0.0)
+    config = SimulationConfig(n_particles=1, seed=18, noise=0.0)
     sim = Simulation(config)
     sim.velocities = np.array([[1.0, -0.5]])
     start_speed = np.linalg.norm(sim.velocities)
@@ -38,4 +38,4 @@ def test_friction_stops_single_particle():
     for _ in range(200):
         sim.step()
 
-    assert np.linalg.norm(sim.velocities) < start_speed
+    assert np.linalg.norm(sim.velocities) < 0.001 * start_speed
