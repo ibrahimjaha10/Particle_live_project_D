@@ -43,7 +43,15 @@ classDiagram
 
     class Viewer {
         Simulation simulation
+        ndarray colors
+        particle_colors()
         draw()
+        on_timer(event)
+    }
+
+    class viewer {
+        <<Modul>>
+        show(simulation)
     }
 
     class VisPy {
@@ -63,11 +71,12 @@ classDiagram
     Simulation --> SimulationConfig
     Simulation ..> forces : compute_accelerations() ruft force()
     Simulation ..> world : step() ruft wrap(), compute_accelerations() ruft shortest_difference()
-    Viewer --> Simulation : ruft step(), liest positions und types
+    Viewer --> Simulation : on_timer() ruft step(), draw() liest positions, particle_colors() liest types
     Viewer ..> VisPy : draw() zeichnet die Punkte
+    viewer ..> Viewer : show() erzeugt
     cli ..> SimulationConfig : main() erzeugt aus den Argumenten
     cli ..> Simulation : main() ruft step() ohne Fenster
-    cli ..> Viewer : main() startet das Fenster
+    cli ..> viewer : main() startet das Fenster
     benchmark_simulation ..> Simulation : main() ruft step() ohne Fenster
 
     note for SimulationConfig "alle Parameter an einer Stelle"
