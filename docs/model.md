@@ -40,7 +40,7 @@ Warum so:
   keine riesigen Kräfte, die die Simulation instabil machen.
 - Die Sinuskurve beginnt und endet bei 0. Die Kraft springt deshalb nicht,
   wenn ein Partikel in die Reichweite hinein- oder herausfliegt.
-- Die Matrix muss nicht symmetrisch sein: Typ A kann Typ B anziehen, während
+- Die Matrix muss nicht symmetrisch sein: Typ A kann Typ B jagen, während
   B vor A flieht.
 
 ## Ein Simulationsschritt
