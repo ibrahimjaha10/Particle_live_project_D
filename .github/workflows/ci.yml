@@ -48,4 +48,4 @@ jobs:
         run: uv run --locked ruff format --check .
 
       - name: Tests (pytest)
-        run: uv run --locked pytest
+        run: uv run --locked pytest --cov=particle_life --cov-report=term-missing --cov-fail-under=70
