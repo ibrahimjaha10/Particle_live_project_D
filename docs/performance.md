@@ -5,7 +5,7 @@ Messung von `Simulation.step()` vor der Optimierung (Issue #17).
 ## System
 
 - Datum: 28.12.2026
-- Commit: `ae7c93f`
+- Commit: `9eadce8`
 - Python: 3.13.14
 - NumPy: 2.5.5
 - OS: Windows-11-10.0.26300-SP0
