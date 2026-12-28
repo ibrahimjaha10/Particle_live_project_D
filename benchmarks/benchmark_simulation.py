@@ -85,7 +85,7 @@ def main() -> None:
 
         # Kleinster Durchschnitt pro Schritt über alle Läufe (timeit-Prinzip)
         min_s = min(run_avgs)
-        median_s = statistics.median(all_times)
+        median_s = statistics.median(run_avgs)
         mean_s = sum(all_times) / len(all_times)
         total_s = sum(all_times)
         steps_per_s = 1 / min_s
