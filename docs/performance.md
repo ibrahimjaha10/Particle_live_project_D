@@ -36,3 +36,25 @@ Messung von `Simulation.step()` vor der Optimierung (Issue #17).
 - Die Messwerte liegen eng beieinander — `min`, `median` und `mean` weichen bei allen Größen kaum voneinander ab.
 - Bei 1000 Partikeln schafft ein Schritt unter 1 Schritt/s (`0,84`), bei 2000 nur noch `0,21` Schritte/s. Für eine flüssige Darstellung ist das noch deutlich zu langsam.
 - Diese Werte dienen später als Referenz für den Vergleich mit der optimierten Version (z. B. mit NumPy) auf derselben Hardware.
+
+## Profiling der Baseline (Issue #18)
+
+```bash
+uv run python -m cProfile -s tottime -m particle_life --particles 300 --steps 5 --seed 42
+```
+
+Gekürzte Ausgabe (Referenzmessung von Marlon, MacBook Air M2, zweiter Lauf):
+
+```text
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        5    0.635    0.127    0.847    0.169 simulation.py:58(compute_accelerations)
+   897000    0.153    0.000    0.153    0.000 world.py:11(shortest_difference)
+   448500    0.030    0.000    0.030    0.000 forces.py:6(force)
+   448501    0.029    0.000    0.029    0.000 {built-in method math.sqrt}
+```
+
+- Die fünf Schritte dauern rund 0,85 s, und praktisch die ganze Zeit steckt in `compute_accelerations`.
+- Der größte Teil davon ist die Methode selbst (`tottime` 0,635 s), also die zwei Python-Schleifen mit dem Zugriff auf einzelne Array-Einträge.
+- `force` kostet wenig, wird aber 448.500-mal aufgerufen: 5 Schritte mal 300 Partikel mal 299 Partner.
+
+Plan: Die Schleifen verschwinden, wenn wir alle Paare auf einmal mit NumPy rechnen. Dafür brauchen Kraft und Abstand je eine Version für Arrays.
