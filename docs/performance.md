@@ -58,3 +58,22 @@ Gekürzte Ausgabe (Referenzmessung von Marlon, MacBook Air M2, zweiter Lauf):
 - `force` kostet wenig, wird aber 448.500-mal aufgerufen: 5 Schritte mal 300 Partikel mal 299 Partner.
 
 Plan: Die Schleifen verschwinden, wenn wir alle Paare auf einmal mit NumPy rechnen. Dafür brauchen Kraft und Abstand je eine Version für Arrays.
+
+## Optimierung 1: NumPy statt Python-Schleifen (Issue #19)
+
+`compute_accelerations` rechnet jetzt alle Paare auf einmal mit Arrays der Form `(N, N)`. Dafür gibt es `forces_for_distances` und `shortest_differences` als Array-Versionen. Die Tests zu Szenarien, Stabilität und `step()` sind unverändert grün, die Physik ist dieselbe.
+
+```bash
+uv run python benchmarks/benchmark_simulation.py --steps 5
+```
+
+Vorher und nachher auf demselben Gerät gemessen (Yassines MacBook Pro, nicht das Referenzgerät, vorher mit `--steps 3`):
+
+| N | vorher (min ms) | nachher (min ms) | Faktor |
+| ---: | ---: | ---: | ---: |
+| 250 | 56,3 | 1,3 | ~43× |
+| 500 | 226,0 | 5,0 | ~45× |
+| 1000 | 902,3 | 21,1 | ~43× |
+| 2000 | 3610,7 | 79,2 | ~46× |
+
+1000 Partikel schaffen jetzt etwa 47 Schritte pro Sekunde, vorher war es rund einer. Die Laufzeit wächst aber weiter mit N mal N: Bei doppelt so vielen Partikeln dauert ein Schritt immer noch rund viermal so lange.
