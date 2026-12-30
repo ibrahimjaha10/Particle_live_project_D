@@ -33,12 +33,14 @@ classDiagram
     class forces {
         <<Modul>>
         force(distance, attraction, config)
+        forces_for_distances(distances, attractions, config)
     }
 
     class world {
         <<Modul>>
         wrap(positions, world_size)
         shortest_difference(difference, world_size)
+        shortest_differences(differences, world_size)
     }
 
     class Viewer {
@@ -69,8 +71,8 @@ classDiagram
     }
 
     Simulation --> SimulationConfig
-    Simulation ..> forces : compute_accelerations() ruft force()
-    Simulation ..> world : step() ruft wrap(), compute_accelerations() ruft shortest_difference()
+    Simulation ..> forces : compute_accelerations() ruft forces_for_distances()
+    Simulation ..> world : step() ruft wrap(), compute_accelerations() ruft shortest_differences()
     Viewer --> Simulation : on_timer() ruft step(), draw() liest positions, particle_colors() liest types
     Viewer ..> VisPy : draw() zeichnet die Punkte
     viewer ..> Viewer : show() erzeugt
