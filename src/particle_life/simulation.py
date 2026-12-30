@@ -1,11 +1,9 @@
 """Die Klasse Simulation hält alle Partikel und bewegt sie."""
 
-import math
-
 import numpy as np
 
-from particle_life.forces import force
-from particle_life.world import shortest_difference, wrap
+from particle_life.forces import forces_for_distances
+from particle_life.world import shortest_differences, wrap
 
 
 class Simulation:
@@ -58,23 +56,30 @@ class Simulation:
     def compute_accelerations(self):
         """Summiert für jedes Partikel die Kräfte aller anderen Partikel.
 
-        Einfache Version mit zwei Schleifen.
+        Statt zwei Schleifen rechnet NumPy mit Arrays der Form (N, N).
+        Eintrag [i, j] gehört zum Paar "Partikel i spürt Partikel j".
         """
-        n = self.config.n_particles
-        size = self.config.world_size
-        accelerations = np.zeros((n, 2))
-        for i in range(n):
-            for j in range(n):
-                if i == j:
-                    continue
-                dx = shortest_difference(self.positions[j, 0] - self.positions[i, 0], size)
-                dy = shortest_difference(self.positions[j, 1] - self.positions[i, 1], size)
-                distance = math.sqrt(dx * dx + dy * dy)
-                if distance == 0:
-                    # gleicher Ort, also keine Richtung
-                    continue
-                attraction = self.matrix[self.types[i], self.types[j]]
-                strength = force(distance, attraction, self.config)
-                accelerations[i, 0] += strength * dx / distance
-                accelerations[i, 1] += strength * dy / distance
+        config = self.config
+        x = self.positions[:, 0]
+        y = self.positions[:, 1]
+
+        # Differenz von Partikel i (Zeile) zu Partikel j (Spalte)
+        dx = x[np.newaxis, :] - x[:, np.newaxis]
+        dy = y[np.newaxis, :] - y[:, np.newaxis]
+        dx = shortest_differences(dx, config.world_size)
+        dy = shortest_differences(dy, config.world_size)
+        distances = np.sqrt(dx * dx + dy * dy)
+
+        # Matrixwert für jedes Paar: Zeile ist der Typ von i, Spalte der Typ von j
+        attractions = self.matrix[self.types[:, np.newaxis], self.types[np.newaxis, :]]
+        strengths = forces_for_distances(distances, attractions, config)
+
+        # ein Partikel mit sich selbst (Abstand 0) hat keine Richtung, also keine Kraft
+        same_place = distances == 0
+        strengths[same_place] = 0.0
+        distances[same_place] = 1.0
+
+        accelerations = np.zeros((config.n_particles, 2))
+        accelerations[:, 0] = np.sum(strengths * dx / distances, axis=1)
+        accelerations[:, 1] = np.sum(strengths * dy / distances, axis=1)
         return accelerations

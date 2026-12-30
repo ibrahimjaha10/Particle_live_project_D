@@ -1,19 +1,30 @@
 import numpy as np
+import pytest
 
-from particle_life.world import shortest_difference, wrap
-
-
-def test_wrap():
-    positions = np.array([[-0.01, 10.2], [0.0, 5.0], [9.99, -1.5]])
-    result = wrap(positions, world_size=10.0)
-    expected = np.array([[9.99, 0.2], [0.0, 5.0], [9.99, 8.5]])
-
-    assert np.allclose(result, expected)
+from particle_life.world import shortest_difference, shortest_differences, wrap
 
 
-def test_shortest_difference():
-    deltas = np.array([9.0, -9.0, 2.0, -2.0])
-    result = shortest_difference(deltas, world_size=10.0)
-    expected = np.array([-1.0, 1.0, 2.0, -2.0])
+def test_wrap_moves_position_over_right_edge():
+    positions = np.array([[1.2, 0.5]])
+    assert wrap(positions, 1.0)[0, 0] == pytest.approx(0.2)
 
-    assert np.allclose(result, expected)
+
+def test_wrap_moves_position_over_left_edge():
+    positions = np.array([[-0.1, 0.5]])
+    assert wrap(positions, 1.0)[0, 0] == pytest.approx(0.9)
+
+
+def test_shortest_difference_without_edge():
+    assert shortest_difference(0.3, 1.0) == pytest.approx(0.3)
+
+
+def test_shortest_difference_over_the_edge():
+    assert shortest_difference(-0.9, 1.0) == pytest.approx(0.1)
+    assert shortest_difference(0.9, 1.0) == pytest.approx(-0.1)
+
+
+def test_array_version_gives_same_differences():
+    differences = np.array([-0.9, -0.5, -0.2, 0.0, 0.3, 0.6, 0.95])
+    result = shortest_differences(differences, 1.0)
+    for i in range(len(differences)):
+        assert result[i] == pytest.approx(shortest_difference(differences[i], 1.0))
